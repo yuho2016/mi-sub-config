@@ -1,0 +1,33 @@
+port: 7890
+socks-port: 7891
+allow-lan: true
+mode: Rule
+log-level: info
+external-controller: '127.0.0.1:9090'
+
+proxies:
+  <%proxies%>
+
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies:
+      - DIRECT
+      - <<ANCHOR>>all_proxies
+
+# 自动收集所有导入的节点作为可选项
+# <%- def all_proxies %>
+# <% @proxies.each do |p| %>
+#   - <%= p['name'] %>
+# <% end %>
+# <%- end %>
+
+rules:
+  # 局域网和直连域名
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT
+  
+  # 其余全部走手动选择的 Proxy 组
+  - MATCH,Proxy
